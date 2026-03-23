@@ -104,6 +104,12 @@ pub trait OnResize {
 /// Event Loop for notifying the renderer about terminal events.
 pub trait EventListener {
     fn send_event(&self, _event: Event) {}
+
+    /// Pre-filter raw PTY bytes before they reach the VTE parser.
+    /// Implementations can intercept escape sequences (e.g. Kitty graphics APC)
+    /// and return filtered bytes for normal VTE processing.
+    /// Default: pass through unchanged.
+    fn filter_bytes(&self, bytes: &[u8]) -> Option<Vec<u8>> { let _ = bytes; None }
 }
 
 /// Null sink for events.

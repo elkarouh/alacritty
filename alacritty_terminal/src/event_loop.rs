@@ -150,8 +150,13 @@ where
                 writer.write_all(&buf[..unprocessed]).unwrap();
             }
 
-            // Parse the incoming bytes.
-            state.parser.advance(&mut **terminal, &buf[..unprocessed]);
+            // Allow the event listener to filter bytes (e.g. for graphics protocols).
+            let bytes_to_parse = &buf[..unprocessed];
+            if let Some(filtered) = self.event_proxy.filter_bytes(bytes_to_parse) {
+                state.parser.advance(&mut **terminal, &filtered);
+            } else {
+                state.parser.advance(&mut **terminal, bytes_to_parse);
+            }
 
             processed += unprocessed;
             unprocessed = 0;
